@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import { CompassTargetIcon } from '../../components/RutasIcons.jsx'
 import { useChargingStations } from '../../hooks/useChargingStations.js'
 import { CAMPUS_CENTER, CAMPUS_DEFAULT_ZOOM } from './rutasData.js'
-import { PATROL_BASES } from './presetRoutes.js'
+import { INTERFERENCE_ZONES, PATROL_BASES } from './presetRoutes.js'
 
 export default function RutasMap({
   ref = null,
@@ -194,7 +194,35 @@ export default function RutasMap({
         .addTo(group)
     })
 
-    // 2c. Rutas de todas las misiones programadas (atenuadas; la seleccionada
+    // 2c. Zonas de interferencia: cuadrados rojos punteados — el dron no debe
+    // pasar por ellas (espejo de ZONAS_INTERFERENCIA del backend). El cuadrado
+    // circunscribe el círculo validado en el backend (lado = 2 · radio).
+    INTERFERENCE_ZONES.forEach((zone) => {
+      const [lat, lon] = zone.coords
+      const dLat = zone.radioM / 111320
+      const dLng = zone.radioM / (111320 * Math.cos((lat * Math.PI) / 180))
+      L.rectangle(
+        [
+          [lat - dLat, lon - dLng],
+          [lat + dLat, lon + dLng],
+        ],
+        {
+          color: '#ef4444',
+          weight: 2,
+          dashArray: '5, 5',
+          fillColor: '#ef4444',
+          fillOpacity: 0.07,
+          interactive: true,
+        },
+      )
+        .bindTooltip(
+          `<strong>${zone.nombre}</strong><br/>Zona de interferencia · radio ${zone.radioM} m`,
+          { direction: 'top' },
+        )
+        .addTo(group)
+    })
+
+    // 2d. Rutas de todas las misiones programadas (atenuadas; la seleccionada
     // se dibuja después con énfasis y badges de waypoints).
     const selectedId = selectedRoute?.id ?? null
     missionRoutes.forEach((route) => {

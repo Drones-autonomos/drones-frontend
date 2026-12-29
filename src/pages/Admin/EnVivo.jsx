@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AdminBottomNav from '../../components/AdminBottomNav.jsx'
 import DroneVideoPlayer from '../../components/DroneVideoPlayer.jsx'
@@ -35,6 +35,7 @@ import {
   requestReturnToBase,
   requestSetFailsafe,
 } from './droneCommands.js'
+import { fetchPresetRoutes, getPresetRoutes } from './presetRoutes.js'
 import './EnVivo.css'
 
 const telemetryIcons = {
@@ -87,7 +88,7 @@ function TelemetryCard({ item }) {
   )
 }
 
-function QuickActions({ mode, isPaused, missionEstado, missionBusy, droneConnected, canReturnToBase, connectionBusy, failsafeEnabled, failsafeBusy, onStartMission, onConfirmLanded, onStartPreset, onScheduleRoute, onTogglePause, onReturnToBase, onToggleFailsafe, onToggleConnection, onRequestEmergencyStop, actionMessage }) {
+function QuickActions({ mode, isPaused, missionEstado, missionBusy, droneConnected, canReturnToBase, connectionBusy, failsafeEnabled, failsafeBusy, onStartMission, onConfirmLanded, onStartPreset, onScheduleRoute, onTogglePause, onReturnToBase, onToggleFailsafe, onToggleConnection, onRequestEmergencyStop, actionMessage, presetRoutes, selectedPresetId, onPresetChange }) {
   return (
     <section className="quick-actions" aria-labelledby="quick-actions-title">
       <div className="quick-actions__heading">
@@ -125,6 +126,21 @@ function QuickActions({ mode, isPaused, missionEstado, missionBusy, droneConnect
 
         {!missionEstado && (
           <>
+            <label className="preset-picker">
+              <span className="preset-picker__label">Ruta de patrullaje</span>
+              <select
+                className="preset-picker__select"
+                value={selectedPresetId}
+                onChange={(event) => onPresetChange(event.target.value)}
+                disabled={missionBusy}
+              >
+                {presetRoutes.map((route) => (
+                  <option key={route.id} value={route.id}>
+                    {route.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button
               className="drone-action drone-action--mission"
               type="button"
@@ -137,7 +153,7 @@ function QuickActions({ mode, isPaused, missionEstado, missionBusy, droneConnect
               <span>{missionBusy ? 'Iniciando…' : 'Iniciar Ruta'}</span>
             </button>
             <button
-              className="drone-action"
+              className="drone-action drone-action--alt"
               type="button"
               onClick={onScheduleRoute}
             >
@@ -309,6 +325,25 @@ function EnVivo() {
   const [failsafeBusy, setFailsafeBusy] = useState(false)
   const [stationBusy, setStationBusy] = useState(false)
 
+  // Rutas de patrullaje preprogramadas (clasica|interior|canchas): arranca
+  // con el cache/fallback local y se repuebla desde GET /missions/presets.
+  const [presetRoutes, setPresetRoutes] = useState(getPresetRoutes)
+  const [selectedPresetId, setSelectedPresetId] = useState('clasica')
+
+  useEffect(() => {
+    let cancelled = false
+    fetchPresetRoutes().then((routes) => {
+      if (cancelled || !Array.isArray(routes) || routes.length === 0) return
+      setPresetRoutes(routes)
+      setSelectedPresetId((prev) =>
+        routes.some((route) => route.id === prev) ? prev : routes[0].id,
+      )
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   async function handleStartMission() {
     if (!flight.missionId) return
     try {
@@ -351,7 +386,7 @@ function EnVivo() {
     try {
       setMissionBusy(true)
       setActionMessage('')
-      const result = await droneControlService.startPresetPatrol('clasica')
+      const result = await droneControlService.startPresetPatrol(selectedPresetId)
       setActionMessage(result?.status || 'Patrullaje iniciado.')
       await refreshTelemetry()
     } catch (error) {
@@ -547,6 +582,9 @@ function EnVivo() {
             onToggleConnection={handleToggleConnection}
             onRequestEmergencyStop={() => setIsEmergencyModalOpen(true)}
             actionMessage={actionMessage}
+            presetRoutes={presetRoutes}
+            selectedPresetId={selectedPresetId}
+            onPresetChange={setSelectedPresetId}
           />
 
           {/* Tarjeta de Helipuerto */}

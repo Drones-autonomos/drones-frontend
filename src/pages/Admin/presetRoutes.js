@@ -17,7 +17,7 @@
 
 import apiClient from '../../services/apiClient.js'
 
-const HOME = [20.70428, -100.44358] // Facultad de Informática (despegue SITL)
+const HOME = [20.70428, -100.44358] // Facultad de Informática (helipuerto norte)
 const BASE_1 = [20.701383, -100.441494] // Base 1 · acceso sureste
 const BASE_2 = [20.705145, -100.444093] // Base 2 · estacionamiento noroeste
 
@@ -129,6 +129,17 @@ export const PRESET_ROUTES = [
     waypoints: buildPatrolRoute(BARRIDO_CANCHAS),
     altitudSugerida: 30,
   },
+]
+
+// Zonas de interferencia del campus (los círculos/"X" azules del satélite):
+// centro [lat, lng] + radio en metros. Espejo de ZONAS_INTERFERENCIA en
+// drones-backend/app/core/patrol_routes.py — sincronizar manualmente.
+export const INTERFERENCE_ZONES = [
+  { id: 'edificio-curvo', nombre: 'Edificio curvo noroeste', coords: [20.703971, -100.444044], radioM: 19 },
+  { id: 'cancha-techada', nombre: 'Cancha techada central', coords: [20.703524, -100.4433], radioM: 22 },
+  { id: 'limite-oeste', nombre: 'Límite oeste junto a nave blanca', coords: [20.702825, -100.444314], radioM: 35 },
+  { id: 'tejado-rojo', nombre: 'Edificio de tejado rojo central', coords: [20.702645, -100.4433], radioM: 34 },
+  { id: 'zona-sur', nombre: 'Zona sur', coords: [20.701567, -100.442614], radioM: 33 },
 ]
 
 export const PATROL_BASES = [

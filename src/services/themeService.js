@@ -1,13 +1,17 @@
 /**
- * Servicio de tema claro/oscuro para AeroLuferan.
+ * Servicio de tema claro/oscuro para AeroLuferan. (DESHABILITADO)
  *
  * Persiste en localStorage (`aeroluferan_theme`: 'light' | 'dark'), aplica
  * `data-theme` sobre <html> y emite `aeroluferan_theme_changed` para que
  * los componentes reaccionen. El valor inicial respeta prefers-color-scheme.
  * index.html contiene un script inline que aplica el tema antes del primer
  * paint para evitar destello (FOUC).
+ *
+ * NOTA: toda la lógica quedó comentada al eliminar el botón de modo oscuro
+ * del menú de usuario. Descomentar para reactivar la funcionalidad.
  */
 
+/*
 const THEME_STORAGE_KEY = 'aeroluferan_theme'
 const THEME_CHANGED_EVENT = 'aeroluferan_theme_changed'
 
@@ -16,7 +20,7 @@ export function getTheme() {
     const stored = localStorage.getItem(THEME_STORAGE_KEY)
     if (stored === 'dark' || stored === 'light') return stored
   } catch {
-    /* localStorage no disponible */
+    // localStorage no disponible
   }
   try {
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
@@ -36,7 +40,7 @@ export function setTheme(theme) {
   try {
     localStorage.setItem(THEME_STORAGE_KEY, applied)
   } catch {
-    /* sin persistencia */
+    // sin persistencia
   }
   window.dispatchEvent(new CustomEvent(THEME_CHANGED_EVENT, { detail: applied }))
   return applied
@@ -47,3 +51,4 @@ export function toggleTheme() {
 }
 
 export { THEME_STORAGE_KEY, THEME_CHANGED_EVENT }
+*/

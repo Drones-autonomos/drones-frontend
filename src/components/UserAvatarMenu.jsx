@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { logoutUser } from '../pages/Admin/authSession.js'
-import { getTheme, toggleTheme, THEME_CHANGED_EVENT } from '../services/themeService.js'
+// Modo oscuro deshabilitado: se eliminó el botón toggle del menú.
+// import { getTheme, toggleTheme, THEME_CHANGED_EVENT } from '../services/themeService.js'
 import './UserAvatarMenu.css'
 
+/* Modo oscuro deshabilitado: iconos del toggle conservados por si se reactiva.
 function MoonIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -20,6 +22,7 @@ function SunIcon() {
     </svg>
   )
 }
+*/
 
 /**
  * Indicador de sesión en la esquina superior derecha: círculo con las
@@ -31,17 +34,18 @@ function SunIcon() {
 export default function UserAvatarMenu({ session }) {
   const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false)
-  const [theme, setThemeState] = useState(getTheme)
+  // Modo oscuro deshabilitado: estado del tema comentado.
+  // const [theme, setThemeState] = useState(getTheme)
   const rootRef = useRef(null)
 
-  // Reacciona a cambios de tema hechos desde otras vistas/componentes.
-  useEffect(() => {
-    function syncTheme() {
-      setThemeState(getTheme())
-    }
-    window.addEventListener(THEME_CHANGED_EVENT, syncTheme)
-    return () => window.removeEventListener(THEME_CHANGED_EVENT, syncTheme)
-  }, [])
+  // Modo oscuro deshabilitado: ya no se reacciona a cambios de tema.
+  // useEffect(() => {
+  //   function syncTheme() {
+  //     setThemeState(getTheme())
+  //   }
+  //   window.addEventListener(THEME_CHANGED_EVENT, syncTheme)
+  //   return () => window.removeEventListener(THEME_CHANGED_EVENT, syncTheme)
+  // }, [])
 
   // Cierre al hacer clic fuera del componente o pulsar Escape.
   useEffect(() => {
@@ -142,25 +146,6 @@ export default function UserAvatarMenu({ session }) {
               </li>
             )}
           </ul>
-
-          <button
-            type="button"
-            className="theme-toggle-row"
-            role="switch"
-            aria-checked={theme === 'dark'}
-            onClick={() => toggleTheme()}
-          >
-            <span className="theme-toggle-icon" aria-hidden="true">
-              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-            </span>
-            <span className="theme-toggle-copy">
-              <strong>Modo oscuro</strong>
-              <span>{theme === 'dark' ? 'Activado' : 'Desactivado'}</span>
-            </span>
-            <span className="theme-toggle-track" aria-hidden="true">
-              <span className="theme-toggle-thumb" />
-            </span>
-          </button>
 
           <button type="button" className="user-logout-btn" onClick={handleLogout}>
             Cerrar sesión
